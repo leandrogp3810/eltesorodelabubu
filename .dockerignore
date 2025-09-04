@@ -1,0 +1,33 @@
+# Git
+.git
+.gitignore
+
+# Documentation
+README.md
+*.md
+
+# Scripts
+deploy-ctfd.sh
+solve_example.py
+
+# Configuration files
+ctfd-config.json
+docker-compose.yml
+
+# Logs
+*.log
+rate_limit.json
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp

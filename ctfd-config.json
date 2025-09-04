@@ -1,0 +1,57 @@
+{
+  "name": "labubu-cifrado",
+  "description": "Oracle Padding Attack Challenge - Labubu ha cifrado un mensaje secreto usando AES-CBC. Tu objetivo es descifrar este mensaje usando un padding oracle attack.",
+  "category": "Crypto",
+  "difficulty": "Medium-Hard",
+  "points": 400,
+  "flag": "CYBERLAB{p4dd1ng_0r4cl3_l4bubu}",
+  "tags": ["crypto", "padding-oracle", "aes-cbc", "oracle-attack"],
+  "author": "Cyberlab",
+  "version": "1.0.0",
+  "requirements": {
+    "docker": true,
+    "ports": [80],
+    "memory": "256MB",
+    "cpu": "0.25"
+  },
+  "vulnerabilities": [
+    {
+      "name": "Padding Oracle Attack",
+      "description": "El endpoint /decrypt revela información sobre la validez del padding, permitiendo un ataque de oráculo de padding contra AES-CBC.",
+      "severity": "High",
+      "cwe": "CWE-327",
+      "owasp": "A02:2021 - Cryptographic Failures"
+    }
+  ],
+  "hints": [
+    "El endpoint /decrypt te dice si el padding es válido o no",
+    "Puedes modificar el ciphertext y el IV para probar diferentes valores",
+    "Implementa un algoritmo de Padding Oracle Attack byte por byte",
+    "El mensaje contiene una flag en formato CYBERLAB{...}"
+  ],
+  "solution": {
+    "steps": [
+      "1. Obtener el ciphertext del endpoint /get_challenge",
+      "2. Implementar el algoritmo de Padding Oracle Attack",
+      "3. Modificar el último byte del bloque anterior y probar con el oráculo",
+      "4. Repetir para cada byte del bloque",
+      "5. Descifrar la flag del texto plano resultante"
+    ],
+    "exploit": {
+      "method": "Padding Oracle Attack",
+      "endpoint": "/decrypt",
+      "technique": "Modificar ciphertext para explotar información de padding"
+    }
+  },
+  "learning_objectives": [
+    "Entender cómo funciona el cifrado AES-CBC",
+    "Aprender sobre ataques de oráculo de padding",
+    "Practicar la implementación de ataques criptográficos",
+    "Comprender la importancia de la validación segura de padding"
+  ],
+  "references": [
+    "https://cwe.mitre.org/data/definitions/327.html",
+    "https://owasp.org/www-project-top-ten/2017/A3_2017-Sensitive_Data_Exposure",
+    "https://en.wikipedia.org/wiki/Padding_oracle_attack"
+  ]
+}

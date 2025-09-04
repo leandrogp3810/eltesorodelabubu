@@ -44,7 +44,7 @@ php -S localhost:8000
 ## 🌐 Endpoints Disponibles
 
 ### GET /
-Información general del servicio y endpoints disponibles.
+Interfaz web frontend para interactuar con el desafío.
 
 ### GET /get_challenge
 Obtiene un nuevo ciphertext y IV para el desafío.
@@ -82,14 +82,34 @@ o
 }
 ```
 
+### POST /verify_flag
+Verifica si la flag enviada es correcta.
+
+**Parámetros:**
+```json
+{
+    "flag": "CYBERLAB{...}"
+}
+```
+
+**Respuesta:**
+```json
+{
+    "success": true,
+    "message": "¡Felicitaciones! Has resuelto el desafío correctamente.",
+    "flag": "CYBERLAB{p4dd1ng_0r4cl3_l4bubu}"
+}
+```
+
 ## 🎯 Cómo Resolver el Desafío
 
 1. **Obtén el ciphertext:** Usa el endpoint `/get_challenge` para obtener el IV y ciphertext
-2. **Implementa el Padding Oracle Attack:** 
-   - Modifica el último byte del bloque anterior
-   - Envía al endpoint `/decrypt` para verificar si el padding es válido
-   - Repite para cada byte del bloque
+2. **Analiza el oráculo:** 
+   - Modifica el ciphertext y prueba con el endpoint `/decrypt`
+   - Observa las respuestas del oráculo para encontrar patrones
+   - Experimenta con diferentes valores
 3. **Descifra la flag:** Una vez que tengas el texto plano, busca la flag en formato `CYBERLAB{...}`
+4. **Verifica la flag:** Usa el endpoint `/verify_flag` o la interfaz web para confirmar tu respuesta
 
 ## 🔧 Características de Dificultad
 
@@ -103,21 +123,57 @@ o
 ### Ruido Aleatorio
 - 10% de probabilidad de respuesta aleatoria para confundir scripts automatizados
 
-## 🐳 Docker (Opcional)
+## 🐳 Docker
 
-Para usar en un entorno CTF con Docker:
-
-```dockerfile
-FROM php:8.1-apache
-COPY . /var/www/html/
-RUN chmod 755 /var/www/html/
-EXPOSE 80
-```
+### Desarrollo Local
 
 ```bash
 docker build -t labubu-cifrado .
 docker run -p 8080:80 labubu-cifrado
 ```
+
+### Despliegue en CTFd
+
+Este desafío está optimizado para el sistema de despliegue automático de CTFd. Para desplegarlo:
+
+#### Opción 1: Script Automático
+```bash
+./deploy-ctfd.sh
+```
+
+#### Opción 2: Manual
+Sigue los pasos de la [documentación oficial de CTFd](https://docs.ctfd.io/tutorials/challenges/deploying-challenges):
+
+1. **Construir la imagen:**
+   ```bash
+   docker build -t labubu-cifrado .
+   ```
+
+2. **Login al registro de CTFd:**
+   ```bash
+   docker login -u 'tu-usuario@subdominio.ctfd.io' registry.ctfd.io
+   ```
+
+3. **Etiquetar la imagen:**
+   ```bash
+   docker tag labubu-cifrado registry.ctfd.io/subdominio/labubu-cifrado
+   ```
+
+4. **Subir la imagen:**
+   ```bash
+   docker push registry.ctfd.io/subdominio/labubu-cifrado
+   ```
+
+5. **Crear el servicio en CTFd:**
+   - Ve a Admin Panel > Containers > Services
+   - Crea un nuevo servicio con la imagen subida
+   - El servicio se desplegará automáticamente
+
+#### Requisitos para CTFd
+- ✅ Imagen construida para plataforma `linux/amd64`
+- ✅ Puerto 80 expuesto con `EXPOSE 80`
+- ✅ Servicio web funcionando en el puerto expuesto
+- ✅ Sin dependencias de Docker Compose
 
 ## 🧪 Script de Ejemplo
 
@@ -167,5 +223,34 @@ Los jugadores deberían implementar un script que:
 2. Implemente el algoritmo de Padding Oracle Attack
 3. Descifre byte por byte usando el oráculo
 4. Extraiga la flag del texto plano resultante
+
+## 🏆 Configuración para CTFd
+
+### Archivos de Configuración
+- `ctfd-config.json` - Configuración completa del desafío para CTFd
+- `deploy-ctfd.sh` - Script automatizado para despliegue
+
+### Características del Desafío
+- **Categoría:** Crypto
+- **Dificultad:** Medium-Hard
+- **Puntos:** 400
+- **Flag:** `CYBERLAB{p4dd1ng_0r4cl3_l4bubu}`
+- **Tags:** crypto, padding-oracle, aes-cbc, oracle-attack
+
+### Vulnerabilidad
+- **CWE-327:** Use of a Broken or Risky Cryptographic Algorithm
+- **OWASP A02:2021:** Cryptographic Failures
+- **Técnica:** Padding Oracle Attack contra AES-CBC
+
+### Hints para CTFd
+1. El endpoint /decrypt te dice si el padding es válido o no
+2. Puedes modificar el ciphertext y el IV para probar diferentes valores
+3. Implementa un algoritmo de Padding Oracle Attack byte por byte
+4. El mensaje contiene una flag en formato CYBERLAB{...}
+
+### Monitoreo
+- Rate limiting: 1 request/segundo por IP
+- WAF: Máximo 1024 bytes de ciphertext
+- Ruido aleatorio: 10% de probabilidad de respuesta aleatoria
 
 ¡Buena suerte con el desafío!
