@@ -1,0 +1,26 @@
+# Archivos de rate limiting
+rate_limit.json
+
+# Archivos de configuración local
+config.local.php
+
+# Logs
+*.log
+
+# Archivos temporales
+*.tmp
+*.temp
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos de backup
+*.bak
+*.backup

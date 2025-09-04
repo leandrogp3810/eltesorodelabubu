@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  labubu-cifrado:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      - PHP_INI_SCAN_DIR=/usr/local/etc/php/conf.d
+    volumes:
+      - ./index.php:/var/www/html/index.php
+      - ./challenge.txt:/var/www/html/challenge.txt
+      - ./rate_limit.json:/var/www/html/rate_limit.json
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
