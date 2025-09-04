@@ -1,12 +1,25 @@
 <?php
-header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
-
 // Configuración
 $FLAG = "CYBERLAB{p4dd1ng_0r4cl3_l4bubu}";
 $KEY = "LabubuSecretKey16"; // 16 bytes para AES-128
+
+// Mensaje que se va a cifrar (incluye la flag)
+$MESSAGE_TO_ENCRYPT = "🔐 Labubu Cifrado - Oracle Padding Attack Challenge
+
+¡Hola, humano! Soy Labubu, el guardián de los secretos cifrados.
+
+He cifrado un mensaje muy especial usando AES-CBC con padding PKCS#7.
+El mensaje contiene una flag que necesitas recuperar.
+
+¿Cómo puedes hacerlo? Usando mi oráculo de padding, por supuesto.
+
+Mi oráculo te dirá si el padding es válido o no cuando descifres
+un ciphertext. ¡Usa esa información sabiamente!
+
+El mensaje que cifré es:
+CYBERLAB{p4dd1ng_0r4cl3_l4bubu}
+
+¡Buena suerte descifrándolo! 🧸✨";
 
 // Función para generar IV aleatorio
 function generateIV() {
@@ -96,16 +109,298 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $method = $_SERVER['REQUEST_METHOD'];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
+// Si es una petición a la raíz, mostrar la página web
+if ($path === '/' && $method === 'GET') {
+    ?>
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Labubu Cifrado - Oracle Padding Attack Challenge</title>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                margin: 0;
+                padding: 20px;
+                min-height: 100vh;
+            }
+            .container {
+                max-width: 800px;
+                margin: 0 auto;
+                background: white;
+                border-radius: 15px;
+                padding: 30px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            }
+            .header {
+                text-align: center;
+                margin-bottom: 30px;
+            }
+            .labubu-emoji {
+                font-size: 3em;
+                display: block;
+                margin-bottom: 10px;
+            }
+            h1 {
+                color: #333;
+                margin: 0;
+                font-size: 2.5em;
+            }
+            .subtitle {
+                color: #666;
+                font-size: 1.2em;
+                margin: 10px 0;
+            }
+            .card {
+                background: #f8f9fa;
+                border-radius: 10px;
+                padding: 20px;
+                margin: 20px 0;
+                border-left: 4px solid #667eea;
+            }
+            .btn {
+                background: #667eea;
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 16px;
+                margin: 5px;
+                transition: background 0.3s;
+            }
+            .btn:hover {
+                background: #5a6fd8;
+            }
+            .form-group {
+                margin: 15px 0;
+            }
+            label {
+                display: block;
+                margin-bottom: 5px;
+                font-weight: bold;
+                color: #333;
+            }
+            input, textarea {
+                width: 100%;
+                padding: 10px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                font-size: 14px;
+                box-sizing: border-box;
+            }
+            textarea {
+                height: 100px;
+                resize: vertical;
+            }
+            .result {
+                margin: 15px 0;
+                padding: 15px;
+                border-radius: 5px;
+                font-family: monospace;
+                white-space: pre-wrap;
+            }
+            .success {
+                background: #d4edda;
+                border: 1px solid #c3e6cb;
+                color: #155724;
+            }
+            .error {
+                background: #f8d7da;
+                border: 1px solid #f5c6cb;
+                color: #721c24;
+            }
+            .info {
+                background: #d1ecf1;
+                border: 1px solid #bee5eb;
+                color: #0c5460;
+            }
+            .endpoint {
+                background: #e9ecef;
+                padding: 10px;
+                border-radius: 5px;
+                margin: 10px 0;
+                font-family: monospace;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <span class="labubu-emoji">🧸</span>
+                <h1>Labubu Cifrado</h1>
+                <p class="subtitle">Oracle Padding Attack Challenge</p>
+            </div>
+
+            <div class="card">
+                <h2>🎯 Desafío</h2>
+                <p>El misterioso Labubu ha cifrado un mensaje secreto usando <strong>AES-CBC</strong>. Tu objetivo es descifrar este mensaje.</p>
+                
+                <p><strong>¿Cómo funciona?</strong></p>
+                <ul>
+                    <li>El endpoint <code>/decrypt</code> te dice si el padding es válido o no</li>
+                    <li>Puedes modificar el ciphertext y el IV para probar diferentes valores</li>
+                    <li>Analiza las respuestas del oráculo para encontrar patrones</li>
+                    <li>El mensaje contiene una flag en formato <code>CYBERLAB{...}</code></li>
+                </ul>
+
+                <div class="endpoint">
+                    <strong>GET</strong> /get_challenge - Obtener el ciphertext y IV del desafío<br>
+                    <strong>POST</strong> /decrypt - Verificar si el padding es válido (oráculo)
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🔐 Obtener Desafío</h2>
+                <p id="challengeMessage">Haz clic en "Obtener Desafío" para comenzar</p>
+                <button id="getChallengeBtn" class="btn">Obtener Desafío</button>
+                <div id="challengeResult" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="card">
+                <h2>🔍 Verificar Padding</h2>
+                <div class="form-group">
+                    <label for="ciphertext">Ciphertext (hex):</label>
+                    <textarea id="ciphertext" placeholder="Ingresa el ciphertext en formato hexadecimal..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="iv">IV (hex):</label>
+                    <input type="text" id="iv" placeholder="Ingresa el IV en formato hexadecimal...">
+                </div>
+                <button id="decryptBtn" class="btn">Verificar Padding</button>
+                <div id="decryptResult" class="result" style="display: none;"></div>
+            </div>
+
+            <div class="card">
+                <h2>🏆 Enviar Flag</h2>
+                <p>Si has logrado descifrar el mensaje, ingresa la flag aquí:</p>
+                <div class="form-group">
+                    <label for="flag">Flag:</label>
+                    <input type="text" id="flag" placeholder="CYBERLAB{...}">
+                </div>
+                <button id="submitFlagBtn" class="btn">Verificar Flag</button>
+                <div id="flagResult" class="result" style="display: none;"></div>
+            </div>
+        </div>
+
+        <script>
+            let currentChallenge = null;
+
+            document.getElementById('getChallengeBtn').addEventListener('click', async () => {
+                try {
+                    const response = await fetch('/get_challenge');
+                    const data = await response.json();
+                    
+                    currentChallenge = data;
+                    
+                    document.getElementById('challengeMessage').textContent = 'Desafío obtenido exitosamente!';
+                    document.getElementById('ciphertext').value = data.ciphertext;
+                    document.getElementById('iv').value = data.iv;
+                    
+                    const resultDiv = document.getElementById('challengeResult');
+                    resultDiv.style.display = 'block';
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `IV: ${data.iv}\nCiphertext: ${data.ciphertext.substring(0, 100)}...\nMensaje: ${data.message}`;
+                } catch (error) {
+                    const resultDiv = document.getElementById('challengeResult');
+                    resultDiv.style.display = 'block';
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = 'Error obteniendo el desafío: ' + error.message;
+                }
+            });
+
+            document.getElementById('decryptBtn').addEventListener('click', async () => {
+                const ciphertext = document.getElementById('ciphertext').value;
+                const iv = document.getElementById('iv').value;
+                
+                if (!ciphertext || !iv) {
+                    alert('Por favor ingresa el ciphertext y el IV');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('/decrypt', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            ciphertext: ciphertext,
+                            iv: iv
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    const resultDiv = document.getElementById('decryptResult');
+                    resultDiv.style.display = 'block';
+                    resultDiv.className = data.valid ? 'result success' : 'result error';
+                    resultDiv.textContent = `Padding válido: ${data.valid}`;
+                } catch (error) {
+                    const resultDiv = document.getElementById('decryptResult');
+                    resultDiv.style.display = 'block';
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = 'Error verificando padding: ' + error.message;
+                }
+            });
+
+            document.getElementById('submitFlagBtn').addEventListener('click', () => {
+                const flag = document.getElementById('flag').value;
+                
+                if (flag === '<?php echo $FLAG; ?>') {
+                    const resultDiv = document.getElementById('flagResult');
+                    resultDiv.style.display = 'block';
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = '¡Felicitaciones! Has encontrado la flag correcta! 🎉';
+                } else {
+                    const resultDiv = document.getElementById('flagResult');
+                    resultDiv.style.display = 'block';
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = 'Flag incorrecta. Sigue intentando!';
+                }
+            });
+        </script>
+    </body>
+    </html>
+    <?php
+    exit();
+}
+
+// Para las demás rutas, usar JSON
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type');
+
 switch ($path) {
     case '/get_challenge':
         if ($method === 'GET') {
             $iv = generateIV();
-            $ciphertext = encrypt($FLAG, $KEY, $iv);
+            $ciphertext = encrypt($MESSAGE_TO_ENCRYPT, $KEY, $iv);
             
             echo json_encode([
                 'iv' => bin2hex($iv),
                 'ciphertext' => bin2hex($ciphertext),
-                'message' => 'Labubu ha cifrado un mensaje secreto. ¿Podrás descifrarlo usando el oráculo?'
+                'message' => 'Labubu ha cifrado un mensaje secreto. ¿Podrás descifrarlo usando el oráculo?',
+                'challenge_info' => [
+                    'name' => 'Labubu Cifrado',
+                    'category' => 'Web/Crypto',
+                    'difficulty' => 'Medium-Hard',
+                    'algorithm' => 'AES-128-CBC',
+                    'padding' => 'PKCS7',
+                    'flag_format' => 'CYBERLAB{...}',
+                    'message_length' => strlen($MESSAGE_TO_ENCRYPT),
+                    'blocks' => ceil(strlen($MESSAGE_TO_ENCRYPT) / 16)
+                ],
+                'instructions' => [
+                    '1. Usa el endpoint /decrypt como oráculo de padding',
+                    '2. Modifica el ciphertext para probar diferentes valores',
+                    '3. Analiza las respuestas del oráculo',
+                    '4. Implementa un Padding Oracle Attack',
+                    '5. Recupera la flag del mensaje descifrado'
+                ]
             ]);
         } else {
             http_response_code(405);
@@ -133,7 +428,6 @@ switch ($path) {
             try {
                 $ciphertext = hex2bin($input['ciphertext']);
                 $iv = hex2bin($input['iv']);
-                $customPadding = isset($input['padding']) && !empty($input['padding']) ? hex2bin($input['padding']) : null;
                 
                 // WAF check
                 if (!waf_check($ciphertext)) {
@@ -147,24 +441,6 @@ switch ($path) {
                     http_response_code(400);
                     echo json_encode(['error' => 'Invalid ciphertext length']);
                     break;
-                }
-                
-                // Si se proporciona padding personalizado, modificar el último bloque
-                if ($customPadding !== null) {
-                    $blocks = str_split($ciphertext, 16);
-                    $lastBlock = end($blocks);
-                    $modifiedLastBlock = $customPadding;
-                    
-                    // Asegurar que el padding personalizado sea de 16 bytes
-                    if (strlen($modifiedLastBlock) < 16) {
-                        $modifiedLastBlock = str_pad($modifiedLastBlock, 16, "\0");
-                    } elseif (strlen($modifiedLastBlock) > 16) {
-                        $modifiedLastBlock = substr($modifiedLastBlock, 0, 16);
-                    }
-                    
-                    // Reemplazar el último bloque
-                    $blocks[count($blocks) - 1] = $modifiedLastBlock;
-                    $ciphertext = implode('', $blocks);
                 }
                 
                 // Descifrar
@@ -194,154 +470,9 @@ switch ($path) {
         }
         break;
         
-    case '/verify_flag':
-        if ($method === 'POST') {
-            $input = json_decode(file_get_contents('php://input'), true);
-            
-            if (!isset($input['flag'])) {
-                http_response_code(400);
-                echo json_encode(['error' => 'Flag is required']);
-                break;
-            }
-            
-            $submitted_flag = $input['flag'];
-            
-            if ($submitted_flag === $FLAG) {
-                echo json_encode([
-                    'success' => true,
-                    'message' => '¡Felicitaciones! Has resuelto el desafío correctamente.',
-                    'flag' => $FLAG
-                ]);
-            } else {
-                echo json_encode([
-                    'success' => false,
-                    'message' => 'Flag incorrecta. Sigue intentando.'
-                ]);
-            }
-        } else {
-            http_response_code(405);
-            echo json_encode(['error' => 'Method not allowed']);
-        }
-        break;
-        
-    case '/':
-        // Servir el frontend HTML
-        serveFrontend();
-        break;
-        
     default:
         http_response_code(404);
         echo json_encode(['error' => 'Endpoint not found']);
         break;
-}
-
-// Función para servir el frontend HTML
-function serveFrontend() {
-    header('Content-Type: text/html; charset=utf-8');
-    ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Labubu Cifrado - Oracle Padding Attack Challenge</title>
-    <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <span class="labubu-emoji">🧸</span>
-            <h1>Labubu Cifrado</h1>
-            <p>Oracle Padding Attack Challenge</p>
-        </div>
-
-        <div class="challenge-info">
-            <h2>🎯 Desafío</h2>
-            <p>El misterioso Labubu ha cifrado un mensaje secreto usando <strong>AES-CBC</strong>. Tu objetivo es descifrar este mensaje.</p>
-            
-            <p><strong>¿Cómo funciona?</strong></p>
-            <ul>
-                <li>El endpoint <code>/decrypt</code> te dice si el padding es válido o no</li>
-                <li>Puedes modificar el ciphertext y el IV para probar diferentes valores</li>
-                <li>Analiza las respuestas del oráculo para encontrar patrones</li>
-                <li>El mensaje contiene una flag en formato <code>CYBERLAB{...}</code></li>
-            </ul>
-
-            <div class="endpoints">
-                <h3>📡 Endpoints Disponibles</h3>
-                <div class="endpoint">
-                    <span class="endpoint-method">GET</span> /get_challenge - Obtener el ciphertext y IV del desafío
-                </div>
-                <div class="endpoint">
-                    <span class="endpoint-method">POST</span> /decrypt - Verificar si el padding es válido (oráculo)
-                </div>
-            </div>
-        </div>
-
-        <div class="main-content">
-            <div class="card">
-                <h2>🔐 Obtener Desafío</h2>
-                <p id="challengeMessage">Haz clic en "Obtener Desafío" para comenzar</p>
-                <button id="getChallengeBtn" class="btn">Obtener Desafío</button>
-            </div>
-
-            <div class="card">
-                <h2>🔍 Verificar Padding</h2>
-                <div class="form-group">
-                    <label for="ciphertext">Ciphertext (hex):</label>
-                    <div style="display: flex; align-items: center;">
-                        <textarea id="ciphertext" rows="3" placeholder="Ingresa el ciphertext en formato hexadecimal..."></textarea>
-                        <button id="copyCiphertextBtn" class="copy-btn">📋</button>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label for="iv">IV (hex):</label>
-                    <div style="display: flex; align-items: center;">
-                        <input type="text" id="iv" placeholder="Ingresa el IV en formato hexadecimal...">
-                        <button id="copyIvBtn" class="copy-btn">📋</button>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="padding">Padding (hex):</label>
-                    <div style="display: flex; align-items: center;">
-                        <input type="text" id="padding" placeholder="Ingresa el padding en formato hexadecimal (opcional)...">
-                        <button id="copyPaddingBtn" class="copy-btn">📋</button>
-                    </div>
-                    <small style="color: #666; font-size: 0.9em;">Deja vacío para usar el padding original del ciphertext</small>
-                </div>
-
-                <button id="decryptBtn" class="btn">Verificar Padding</button>
-                <button onclick="generateExample()" class="btn" style="background: #17a2b8; margin-top: 10px;">Generar Ejemplo</button>
-            </div>
-        </div>
-
-        <div class="card" style="grid-column: 1 / -1;">
-            <h2>🏆 Enviar Resolución</h2>
-            <p>Si has logrado descifrar el mensaje, ingresa la flag aquí:</p>
-            <div class="form-group">
-                <label for="flag">Flag:</label>
-                <div style="display: flex; align-items: center;">
-                    <input type="text" id="flag" placeholder="CYBERLAB{...}" style="flex: 1;">
-                    <button id="submitFlagBtn" class="btn" style="width: auto; margin-left: 10px;">Verificar Flag</button>
-                </div>
-            </div>
-            <div id="flagResult" class="result" style="display: none;"></div>
-        </div>
-
-        <div id="result" class="result" style="display: none;"></div>
-    </div>
-
-    <script src="/static/app.js"></script>
-    <script>
-        // Hacer la instancia globalmente accesible
-        document.addEventListener('DOMContentLoaded', () => {
-            window.labubuChallenge = new LabubuChallenge();
-        });
-    </script>
-</body>
-</html>
-    <?php
 }
 ?>
